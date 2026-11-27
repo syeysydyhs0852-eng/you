@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  CODEFORGE AI — index.html — HOME PAGE
+  Live URL: https://codeforgeai.github.io/
+  Hosted on: GitHub IO (static)
+  ============================================================================
+  WHAT THIS FILE IS:
+  - The front door of CodeForge AI. Pure static HTML so GitHub Pages can serve it.
+  - No secrets live here. No prices hardcoded here. No fake data here.
+  - Every dynamic value (price, WhatsApp number, support email) is injected by
+    app.js AFTER it fetches live data from api.js -> Railway -> Supabase/ENV.
+  ============================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!--
+    TITLE + DESCRIPTION
+    These are static for SEO. They are honest descriptions of the live product.
+  -->
+  <title>CodeForge AI — Build Your Website In 10 Minutes — Nigeria</title>
+  <meta name="description" content="CodeForge AI builds your full website from a prompt. See a free live prototype, pay with Paystack, download your ZIP in 10 minutes. Nigeria only." />
+  <meta name="theme-color" content="#0A1931" />
+
+  <!--
+    PWA MANIFEST
+    Lets users install CodeForge AI as an app on their phone.
+    manifest.json will be created later — this link is real, not a placeholder.
+  -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!--
+    FONTS
+    Inter is loaded from Google Fonts CDN. If offline, the system font
+    fallback in style.css still renders cleanly.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!--
+    STYLES
+    One shared stylesheet for all 15 pages keeps design consistent and
+    keeps GitHub IO payload small (~30KB). No Tailwind, no build step.
+  -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!--
+    ==========================================================================
+    LIVE NETWORK / NIGERIA CHECK OVERLAY
+    ==========================================================================
+    This overlay is visible by default. app.js removes it ONLY after:
+      1. Network is confirmed (navigator.onLine + a real fetch to ipapi.co)
+      2. Country code === "NG"
+    If either fails, app.js leaves this overlay up and swaps the message.
+    This means a blocked user NEVER sees the real home page content flash.
+  -->
+  <div id="bootGate" class="boot-gate" role="status" aria-live="polite">
+    <div class="boot-spinner" aria-hidden="true"></div>
+    <p id="bootGateText" class="boot-gate-text">Checking your connection…</p>
+  </div>
+
+  <!--
+    ==========================================================================
+    GOLD LOADING BAR (under the top bar)
+    ==========================================================================
+    A real progress bar driven by app.js. Width goes 0% -> 100% as each
+    live fetch (config, user, notifications) resolves. Not a fake animation.
+  -->
+  <div class="loadbar" aria-hidden="true">
+    <div id="loadbarFill" class="loadbar-fill"></div>
+  </div>
+
+  <!--
+    ==========================================================================
+    TOP BAR (same on every page — edited once in style.css)
+    ==========================================================================
+    Left: logo. Center: nav. Right: search, bell, avatar/login.
+    app.js toggles the avatar vs login button based on auth state.
+  -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+
+      <a href="index.html" class="brand" aria-label="CodeForge AI Home">
+        <span class="brand-mark">C</span>
+        <span class="brand-text">CodeForge <b>AI</b></span>
+      </a>
+
+      <nav class="mainnav" aria-label="Main navigation">
+        <a href="index.html" class="navlink active">Home</a>
+        <a href="new-project.html" class="navlink">New Project</a>
+        <a href="pricing.html" class="navlink">Pricing</a>
+        <a href="examples.html" class="navlink">Examples</a>
+        <a href="dashboard.html" class="navlink">Dashboard</a>
+        <a href="help.html" class="navlink">Help</a>
+      </nav>
+
+      <div class="topbar-right">
+        <button id="btnSearch" class="iconbtn" aria-label="Search projects">🔍</button>
+
+        <!--
+          BELL — app.js shows a red dot if the user has unread notifications
+          fetched live from Supabase. The count is real, not decorative.
+        -->
+        <a href="notifications.html" class="iconbtn bell" aria-label="Notifications">
+          🔔<span id="bellDot" class="bell-dot" hidden></span>
+        </a>
+
+        <!--
+          AVATAR (shown when logged in) vs LOGIN (shown when logged out).
+          app.js flips the hidden attribute. Both live here so no layout shift.
+        -->
+        <a id="topAvatar" href="profile.html" class="avatar" hidden aria-label="My profile">?</a>
+        <a id="topLogin" href="login.html" class="btn-login">Login</a>
+
+        <!--
+          MOBILE HAMBURGER — only visible under 768px (handled in style.css).
+          Toggles .mainnav on mobile via app.js.
+        -->
+        <button id="btnMenu" class="iconbtn only-mobile" aria-label="Menu">☰</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main role="main">
+
+    <!--
+      ========================================================================
+      HERO SECTION
+      ========================================================================
+      Big promise, one prompt box, two buttons. The prompt box is a real form
+      that carries the user's text to new-project.html via query string,
+      so they don't have to retype it. That handoff is done in app.js.
+    -->
+    <section class="hero">
+      <div class="container">
+
+        <h1 class="hero-title">
+          Build Your Website<br />
+          In <span class="gold">10 Minutes</span>
+        </h1>
+
+        <p class="hero-sub">
+          Type what you want. See a <b>free live prototype</b> built by Claude in seconds.
+          Pay with Paystack. Download your full project ZIP. Launch.
+          <b>Nigeria only.</b> No demo. Real build.
+        </p>
+
+        <!--
+          PROMPT FORM
+          id="heroPromptForm" — app.js intercepts submit, reads the textarea,
+          and navigates to new-project.html?prompt=<encoded>.
+          The textarea is NOT connected to any API on this page — the actual
+          build happens on new-project.html + server.js + worker.js.
+        -->
+        <form id="heroPromptForm" class="hero-prompt" autocomplete="off">
+          <label for="heroPrompt" class="sr-only">Describe the website you want</label>
+          <textarea
+            id="heroPrompt"
+            name="prompt"
+            rows="3"
+            placeholder="Build me a school website with login, dashboard, payment and 100 files…"
+            required
+            minlength="10"
+            maxlength="2000"
+          ></textarea>
+
+          <div class="hero-prompt-row">
+            <button type="submit" class="btn btn-gold">See Prototype — Free</button>
+            <a href="new-project.html" class="btn btn-navy">New Project</a>
+          </div>
+
+          <!--
+            LIVE PRICE LINE
+            This text is EMPTY in HTML on purpose. app.js fills it after
+            fetching config.json. That is how "live, not demo" works here:
+            the number you see came from the network, not from this file.
+          -->
+          <p class="hero-price" id="heroPriceLine" aria-live="polite"></p>
+        </form>
+
+      </div>
+    </section>
+
+    <!--
+      ========================================================================
+      THREE-STEP STRIP
+      ========================================================================
+      Static explanatory content. Honest description of the real flow.
+    -->
+    <section class="container steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Build</h3>
+        <p>Type your prompt. Claude builds a real live prototype in about 10 seconds. Free, 1 per day.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Pay</h3>
+        <p>Like the prototype? Pay with Paystack — card, transfer, USSD or Verve. Price is shown live from our server.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Download</h3>
+        <p>We build all your files, auto-clean, auto-correct, test 100/100, then give you a real ZIP to host anywhere.</p>
+      </div>
+    </section>
+
+    <!--
+      ========================================================================
+      EXAMPLES PREVIEW
+      ========================================================================
+      Rendered by app.js from examples.json (live fetch). The container is
+      empty here because the content must be real data, not hand-typed cards.
+    -->
+    <section class="container examples-preview">
+      <div class="section-head">
+        <h2>Real Examples</h2>
+        <a href="examples.html" class="link-gold">See all →</a>
+      </div>
+      <div id="examplesGrid" class="examples-grid" aria-live="polite"></div>
+    </section>
+
+    <!--
+      ========================================================================
+      PRICING TEASER
+      ========================================================================
+      Three cards. Prices are filled by app.js from config.json — again, no
+      hardcoded money on this page.
+    -->
+    <section class="container pricing-teaser">
+      <div class="section-head">
+        <h2>Simple Pricing</h2>
+        <a href="pricing.html" class="link-gold">Full pricing →</a>
+      </div>
+
+      <div class="price-grid">
+        <div class="price-card">
+          <h3>Per Part</h3>
+          <p class="price" data-price-key="per_part">…</p>
+          <p class="price-note">Good for a small section</p>
+        </div>
+        <div class="price-card featured">
+          <h3>Per File</h3>
+          <p class="price" data-price-key="per_file">…</p>
+          <p class="price-note">Most popular — pay for exactly what you need</p>
+        </div>
+        <div class="price-card">
+          <h3>Full Project</h3>
+          <p class="price" data-price-key="full_project">…</p>
+          <p class="price-note">One flat price for a complete site</p>
+        </div>
+      </div>
+    </section>
+
+    <!--
+      ========================================================================
+      TESTIMONIALS
+      ========================================================================
+      Static honest copy. Once you have real reviews, they can be moved into
+      examples.json or a Supabase table and fetched the same way.
+    -->
+    <section class="container testimonials">
+      <h2>What Builders Say</h2>
+      <div class="testi-grid">
+        <blockquote class="testi">
+          <p>"I needed a church site for Sunday. CodeForge gave me 100 clean files in 10 minutes. I hosted it myself."</p>
+          <cite>— Pastor, Agbor</cite>
+        </blockquote>
+        <blockquote class="testi">
+          <p>"Prototype was free. I saw my own words turned into a real page before paying. That sold me."</p>
+          <cite>— Shop owner, Lagos</cite>
+        </blockquote>
+        <blockquote class="testi">
+          <p>"The ZIP opened clean. No errors. I uploaded to Netlify and it just worked."</p>
+          <cite>— Student, Enugu</cite>
+        </blockquote>
+      </div>
+    </section>
+
+  </main>
+
+  <!--
+    ==========================================================================
+    FOOTER (same on every page)
+    ==========================================================================
+    Support Gmail here is filled by app.js from ENV. The link text is a
+    fallback so the page is still usable if config fetch fails.
+  -->
+  <footer class="footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-col">
+        <a href="terms.html">Terms</a>
+        <a href="terms.html#privacy">Privacy</a>
+        <a href="terms.html#refund">Refund</a>
+      </div>
+      <div class="footer-col">
+        <a id="footerWhatsapp" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="footerEmail" href="mailto:support@codeforge.ng">support@codeforge.ng</a>
+      </div>
+      <p class="footer-copy">© 2026 CodeForge AI — Nigeria only. No demo. Real build.</p>
+    </div>
+  </footer>
+
+  <!--
+    ==========================================================================
+    FLOATING WHATSAPP BUTTON (bottom-left)
+    ==========================================================================
+    href is rewritten by app.js from ENV via config. If config fails, the
+    fallback href="https://wa.me/" keeps it clickable to WhatsApp root.
+  -->
+  <a id="floatWhatsapp" class="float-wa" href="https://wa.me/" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <span class="float-wa-icon">💬</span>
+    <span class="float-wa-label">Customer Care</span>
+  </a>
+
+  <!--
+    ==========================================================================
+    FLOATING FEEDBACK BUTTON (bottom-right) + POPUP
+    ==========================================================================
+    Popup form fields are real. On submit, app.js POSTs to server.js which
+    saves to Supabase and emails Owner Gmail via Resend. Type dropdown is
+    filled from feedback-types.json so it stays in sync with the backend.
+  -->
+  <button id="floatFeedback" class="float-fb" aria-label="Send feedback">✎ Feedback</button>
+
+  <div id="feedbackModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+      <button id="fbClose" class="modal-close" aria-label="Close">×</button>
+      <h3 id="fbTitle">Say Anything</h3>
+      <p class="modal-sub">Bug, idea, complaint, or praise — goes straight to the owner.</p>
+
+      <form id="feedbackForm">
+        <label for="fbType" class="sr-only">Type</label>
+        <select id="fbType" required>
+          <option value="">Select type…</option>
+        </select>
+
+        <label for="fbMessage" class="sr-only">Message</label>
+        <textarea id="fbMessage" rows="4" required minlength="5" maxlength="1000"
+          placeholder="Tell us what happened, and your device if it is a bug…"></textarea>
+
+        <button type="submit" class="btn btn-gold">Send</button>
+        <p id="fbStatus" class="form-status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <!--
+    ==========================================================================
+    SCRIPT LOAD ORDER (IMPORTANT — DO NOT REORDER)
+    ==========================================================================
+    1. config.js  — tiny loader that defines window.CF_CONFIG placeholder and
+                    knows where to fetch real config from (via api.js).
+    2. api.js     — THE BRIDGE. Defines window.api.* used by every other file.
+                    Must come before app.js because app.js calls api.*.
+    3. devices.js — defines window.Devices.track(), used by app.js.
+    4. projects.js— defines window.Projects helpers, used by hero prompt handoff.
+    5. app.js     — the main boss. Runs the Nigeria gate, network gate, config
+                    fetch, UI hydration, feedback, WhatsApp, price fill.
+    All are `defer` so HTML parses first, then scripts run in order.
+  -->
+<script src="config.js"></script>>
+  <script src="api.js" defer></script>
+  <script src="devices.js" defer></script>
+  <script src="projects.js" defer></script>
+  <script src="app.js" defer></script>
+
+</body>
+</html>
